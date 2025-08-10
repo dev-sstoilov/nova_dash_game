@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Nova Dash</title>
+    <style>
+        :root {
+            --bg-1: #06111a;
+            --bg-2: #071426;
+            --accent: #6EE7B7;
+            --accent-2: #7C3AED;
+            --glass: rgba(255,255,255,0.04);
+            --ui-text: #eaf4ff;
+            --muted: rgba(234,244,255,0.6);
+            font-family: Inter, system-ui, Roboto, "Helvetica Neue", Arial;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            background: linear-gradient(180deg,var(--bg-1),var(--bg-2));
+            color: var(--ui-text);
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        #app {
+            width: 100%;
+            max-width: 1200px;
+            height: 80vh;
+            aspect-ratio: 16/9;
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06));
+        }
+
+        .top-ui {
+            position: absolute;
+            inset: 12px 12px auto 12px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            z-index: 40
+        }
+
+        .title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            background: linear-gradient(135deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));
+            backdrop-filter: blur(6px)
+        }
+
+        .logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            background: linear-gradient(90deg,var(--accent),var(--accent-2));
+            color: #061024
+        }
+
+        h1 {
+            font-size: 16px;
+            margin: 0
+        }
+
+        .subtitle {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px
+        }
+
+        .controls {
+            margin-left: auto;
+            display: flex;
+            gap: 10px;
+            align-items: center
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: var(--glass);
+            border: 1px solid rgba(255,255,255,0.03);
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--ui-text)
+        }
+
+            .btn:hover {
+                transform: translateY(-2px)
+            }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: transparent
+        }
+
+        .hud {
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 40;
+            gap: 10px
+        }
+
+        .panel {
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: linear-gradient(180deg,var(--glass),rgba(255,255,255,0.02));
+            display: flex;
+            gap: 12px;
+            align-items: center
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column
+        }
+
+            .stat .label {
+                font-size: 11px;
+                color: var(--muted)
+            }
+
+            .stat .value {
+                font-weight: 700;
+                font-size: 16px
+            }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none
+        }
+
+        .menu {
+            pointer-events: auto;
+            width: min(780px,94%);
+            text-align: center;
+            padding: 24px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, rgba(8,12,18,0.92), rgba(2,6,12,0.9));
+            box-shadow: 0 20px 60px rgba(5,6,10,0.9);
+            border: 1px solid rgba(255,255,255,0.03)
+        }
+
+            .menu h2 {
+                margin: 0;
+                font-size: 34px
+            }
+
+            .menu p {
+                color: var(--muted);
+                margin: 8px 0 18px 0
+            }
+
+            .menu .menu-actions {
+                display: flex;
+                gap: 12px;
+                align-items: center;
+                justify-content: center;
+                flex-wrap: wrap
+            }
+
+        .big-btn {
+            padding: 12px 18px;
+            border-radius: 12px;
+            border: 0;
+            background: linear-gradient(90deg,var(--accent),var(--accent-2));
+            color: #061024;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        .ghost {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.06);
+            padding: 10px 12px;
+            border-radius: 10px;
+            color: var(--ui-text)
+        }
+
+        .muted-note {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 8px
+        }
+
+        .touch-controls {
+            position: absolute;
+            bottom: 72px;
+            left: 18px;
+            right: 18px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 50;
+            pointer-events: none
+        }
+
+        .joystick {
+            width: 120px;
+            height: 120px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.03);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: auto
+        }
+
+        .v-btn {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            background: linear-gradient(180deg,var(--glass),rgba(255,255,255,0.02));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: auto
+        }
+
+        .spark {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: radial-gradient(circle,#fff,#ffd700);
+            filter: blur(6px);
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: 25
+        }
+
+        #levelWidget {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 18px;
+            background: rgba(0,0,0,0.36);
+            padding: 8px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.04);
+            z-index: 70;
+            font-weight: 700
+        }
+
+        .modal-title {
+            font-size: 20px;
+            margin-bottom: 8px
+        }
+
+        .modal-body {
+            color: var(--muted);
+            margin-bottom: 12px
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center
+        }
+
+        @media (max-width:720px) {
+            #app {
+                height: 92vh;
+                border-radius: 10px
+            }
+
+            .top-ui {
+                inset: 8px
+            }
+
+            .hud {
+                left: 8px;
+                right: 8px;
+                bottom: 8px
+            }
+
+            .touch-controls {
+                display: flex
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app" role="application" aria-label="Nova Dash">
+        <div class="top-ui">
+            <div class="title">
+                <div class="logo">ND</div>
+                <div><h1>Nova Dash</h1><div class="subtitle">Reach the flag, collect coins, defeat enemies</div></div>
+            </div>
+            <div class="controls">
+                <button class="btn" id="btnRestart">Restart</button>
+            </div>
+        </div>
+
+        <canvas id="gameCanvas" width="1600" height="900"></canvas>
+
+        <div class="hud">
+            <div class="panel">
+                <div class="stat"><div class="label">Coins</div><div class="value" id="coins">0</div></div>
+                <div style="width:1px;background:rgba(255,255,255,0.03);height:34px;margin:0 12px"></div>
+                <div class="stat"><div class="label">Score</div><div class="value" id="score">0</div></div>
+            </div>
+            <div class="panel">
+                <div class="stat"><div class="label">High Score</div><div class="value" id="highScore">0</div></div>
+                <div style="width:1px;background:rgba(255,255,255,0.03);height:34px;margin:0 12px"></div>
+                <div class="stat"><div class="label">Lives</div><div class="value" id="lives">3</div></div>
+            </div>
+        </div>
+
+        <div id="levelWidget">Level: 1</div>
+
+        <div class="overlay" id="overlay">
+            <div class="menu" id="menu">
+                <h2>Nova Dash</h2>
+                <p>Reach the flag to progress. Controls: ← → (move), Z / Up / Space (jump), X (dash), B (shoot). Mobile: use on-screen controls.</p>
+                <div class="menu-actions">
+                    <button class="big-btn" id="startBtn">Start</button>
+                    <button class="ghost" id="tutorialBtn">Tutorial</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="touch-controls" id="touchControls" aria-hidden="true">
+            <div class="joystick" id="joystick">◉</div>
+            <div style="display:flex;gap:12px;align-items:center">
+                <div class="v-btn" id="btnJump">Jump</div>
+                <div class="v-btn" id="btnDash">Dash</div>
+            </div>
+        </div>
+
+        <div id="sparkContainer"></div>
+    </div>
+
+    <script>
+        /* Changes implemented:
+           - Player shots fire 45° DOWN (right = +45°, left = 135°).
+           - Player shot bounce vertical energy reduced to 25% (4x smaller jump).
+           - Shots are chosen by player's last movement direction (player.facing).
+        */
+
+        const cfg = {
+            gravity: 2400, runSpeed: 420, accel: 2600, airAccel: 900, friction: 2200,
+            jumpSpeed: 760, coyoteTime: 0.12, jumpBuffer: 0.12, dashSpeed: 800,
+            tileSize: 64, canvasWidth: 1600, canvasHeight: 900,
+            world: { width: 6000, height: 1000 },
+            particles: 900,
+            enemy: {
+                jumpSpeed: 500, patrolSpeed: 80, chaseSpeed: 180, jumpCooldown: 1.5,
+                visionDistance: 420, chaseDistance: 680, assassinChance: 0.22,
+                assassinDashForce: 520, projectileSpeed: 420, projectileBounces: 5,
+                assassinReload: 5.0, playerReload: 0.12, assassinTeleportCooldown: 6.0
+            },
+            lava: { bubbleSoundThreshold: 220 }
+        };
+        function now() { return performance.now() / 1000; }
+        function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+        function rint(min, max) { return Math.floor(min + Math.random() * (max - min + 1)); }
+
+        /* Input */
+        class Input { constructor() { this.left = false; this.right = false; this.jump = false; this.dash = false; this.shoot = false; this.pointerX = null; this.pointerY = null; window.addEventListener('keydown', e => this._onKey(e, true)); window.addEventListener('keyup', e => this._onKey(e, false)); window.addEventListener('mousemove', e => { this.pointerX = e.clientX; this.pointerY = e.clientY; }); window.addEventListener('touchstart', e => { if (e.touches[0]) { this.pointerX = e.touches[0].clientX; this.pointerY = e.touches[0].clientY; } }, { passive: false }); window.addEventListener('touchmove', e => { if (e.touches[0]) { this.pointerX = e.touches[0].clientX; this.pointerY = e.touches[0].clientY; } }, { passive: false }); } _onKey(e, down) { if (e.repeat) return; const map = { ArrowLeft: 'left', ArrowRight: 'right', KeyA: 'left', KeyD: 'right', ArrowUp: 'jump', KeyW: 'jump', KeyZ: 'jump', Space: 'jump', KeyX: 'dash', KeyB: 'shoot' }; const k = map[e.code] || map[e.key]; if (k) { e.preventDefault(); if (k === 'jump' && down) this.jumpPressedAt = now(); this[k] = down; } } }
+        const input = new Input();
+
+        /* Canvas */
+        const canvas = document.getElementById('gameCanvas'); const ctx = canvas.getContext('2d', { alpha: true });
+        function fitCanvas() { const ratio = window.devicePixelRatio || 1; canvas.width = cfg.canvasWidth * ratio; canvas.height = cfg.canvasHeight * ratio; canvas.style.width = '100%'; canvas.style.height = '100%'; ctx.setTransform(ratio, 0, 0, ratio, 0, 0); }
+        fitCanvas(); window.addEventListener('resize', fitCanvas);
+
+        /* Simple UI screens */
+        const overlay = document.getElementById('overlay');
+        function showScreen(type, data) {
+            overlay.innerHTML = ''; const modal = document.createElement('div'); modal.className = 'menu'; modal.style.pointerEvents = 'auto';
+            if (type === 'menu') { modal.innerHTML = `<h2>Nova Dash</h2><p class="modal-body">Reach the flag to progress. Controls: ← → (move), Z / Up / Space (jump), X (dash), B (shoot). Mobile: use on-screen controls.</p><div class="modal-actions"><button class="big-btn" id="startNow">Start</button><button class="ghost" id="showTutorial">Tutorial</button></div>`; overlay.appendChild(modal); overlay.style.display = 'flex'; document.getElementById('startNow').addEventListener('click', () => { overlay.style.display = 'none'; game.startRun(true); }); document.getElementById('showTutorial').addEventListener('click', () => { showScreen('tutorial'); }); return; }
+            if (type === 'tutorial') { modal.innerHTML = `<div class="modal-title">Tutorial</div><div class="modal-body">Move with ← →. Jump with Z / Up / Space. Dash with X. Shoot with B. Shots fire downward at 45° based on your last movement direction (Mario-style downward volley).</div><div class="modal-actions"><button class="big-btn" id="tClose">Close</button></div>`; overlay.appendChild(modal); overlay.style.display = 'flex'; document.getElementById('tClose').addEventListener('click', () => { overlay.style.display = 'none'; }); return; }
+            if (type === 'death') { modal.innerHTML = `<div class="modal-title">You Died</div><div class="modal-body">Score: ${data && data.score ? data.score : 0}</div><div class="modal-actions"><button class="big-btn" id="respawnBtn">Restart</button><button class="ghost" id="menuBtn">Main Menu</button></div>`; overlay.appendChild(modal); overlay.style.display = 'flex'; document.getElementById('respawnBtn').addEventListener('click', () => { overlay.style.display = 'none'; game.startRun(true); }); document.getElementById('menuBtn').addEventListener('click', () => { overlay.style.display = 'none'; showScreen('menu'); }); return; }
+        }
+
+        /* Audio (kept for feedback) */
+        const audioCtx = (window.AudioContext || window.webkitAudioContext) ? new (window.AudioContext || window.webkitAudioContext)() : null;
+        function sfxBeep(freq, duration = 0.09, type = 'sine', gain = 0.12) { if (!audioCtx) return; const o = audioCtx.createOscillator(); const g = audioCtx.createGain(); o.type = type; o.frequency.value = freq; g.gain.value = gain; o.connect(g); g.connect(audioCtx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration); o.stop(audioCtx.currentTime + duration); }
+        function sfxProjectile() { sfxBeep(1200, 0.05, 'sine', 0.04); }
+        function sfxProjectileBounce() { sfxBeep(800, 0.04, 'sine', 0.04); }
+        function sfxDie() { sfxBeep(120, 0.3, 'sawtooth', 0.18); }
+        function sfxCoin() { sfxBeep(900, 0.08, 'sine', 0.14); sfxBeep(1500, 0.06, 'sine', 0.08); }
+
+        /* Particles */
+        class Particle { constructor() { this.reset(); } reset() { this.x = 0; this.y = 0; this.vx = 0; this.vy = 0; this.life = 0; this.ttl = 0; this.size = 2; this.color = '#fff'; this.alpha = 1; } emit(x, y, vx, vy, ttl, size, color) { this.x = x; this.y = y; this.vx = vx; this.vy = vy; this.life = 0; this.ttl = ttl; this.size = size; this.color = color; this.alpha = 1; } update(dt) { this.life += dt; this.x += this.vx * dt; this.y += this.vy * dt; this.vy += 400 * dt; this.alpha = 1 - (this.life / this.ttl); } alive() { return this.life < this.ttl; } }
+        class ParticleSystem { constructor(max) { this.pool = new Array(max).fill(0).map(() => new Particle()); } spawn(x, y, n = 12, speed = 220, size = 3, color = '#ffd27f') { for (let i = 0; i < n; i++) { const p = this.pool.find(pp => !pp.alive()) || this.pool[Math.floor(Math.random() * this.pool.length)]; const ang = Math.random() * Math.PI * 2; const s = speed * (0.2 + Math.random() * 0.9); p.emit(x, y, Math.cos(ang) * s + (Math.random() - 0.5) * 40, Math.sin(ang) * s * 0.4 - Math.random() * 80, 0.6 + Math.random() * 1.0, size * (0.6 + Math.random() * 1.6), color); } } update(dt) { this.pool.forEach(p => p.alive() && p.update(dt)); } draw(ctx, cam) { for (const p of this.pool) if (p.alive()) { ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x - cam.x, p.y - cam.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore(); } } }
+        const particles = new ParticleSystem(cfg.particles);
+
+        /* Level generator & lava (unchanged from prior version) */
+        class Level {
+            constructor(index = 1) { this.index = index; this.tiles = []; this.coins = []; this.enemies = []; this.goal = null; this.spawn = { x: 200, y: 520 }; this.lavas = []; this.projectiles = []; this.generate(); }
+            computePlayerReach() { const tAir = 2 * cfg.jumpSpeed / cfg.gravity; const maxHoriz = cfg.runSpeed * tAir; const maxClimb = (cfg.jumpSpeed * cfg.jumpSpeed) / (2 * cfg.gravity); return { tAir, maxHoriz, maxClimb }; }
+            generate() {
+                this.tiles = []; this.coins = []; this.enemies = []; this.lavas = []; this.projectiles = [];
+                const W = cfg.world.width = rint(4000, 8000); const H = cfg.world.height = 1000;
+                const groundY = 760;
+                for (let x = 0; x < W; x += cfg.tileSize) this.tiles.push({ x: x, y: groundY, w: cfg.tileSize, h: cfg.tileSize, type: 'ground' });
+                const reach = this.computePlayerReach(); const maxJumpDist = Math.max(220, reach.maxHoriz * 0.95); const maxClimb = Math.max(32, reach.maxClimb * 0.85);
+                const startX = 100; for (let i = 0; i < 8; i++) this.tiles.push({ x: startX + i * cfg.tileSize, y: groundY, w: cfg.tileSize, h: cfg.tileSize, type: 'ground' });
+                this.spawn = { x: startX + 40, y: groundY - 200 };
+                let x = 500, lastY = groundY, platformCount = 0;
+                while (x < W - 700 && platformCount < 25) {
+                    const pW = rint(1, 3) * cfg.tileSize;
+                    const maxClimbHeight = Math.min(maxClimb, 300);
+                    const minY = Math.max(140, lastY - maxClimbHeight);
+                    const maxY = Math.min(groundY - cfg.tileSize, lastY + maxClimbHeight);
+                    const py = rint(minY, maxY);
+                    const gap = rint(Math.floor(Math.max(48, maxJumpDist * 0.25)), Math.floor(maxJumpDist * 0.9));
+                    const gapFinal = (Math.random() < 0.08) ? Math.floor(Math.min(maxJumpDist * 1.05, gap + rint(40, Math.floor(maxJumpDist * 0.3)))) : gap;
+                    const px = x + gapFinal;
+                    this.tiles.push({ x: px, y: py, w: pW, h: cfg.tileSize, type: 'platform' });
+                    const coinCount = Math.min(3, Math.floor(pW / cfg.tileSize));
+                    for (let i = 0; i < coinCount; i++) if (Math.random() < 0.9) this.coins.push({ x: px + 12 + i * cfg.tileSize, y: py - 26, r: 10, taken: false });
+                    if (pW >= cfg.tileSize * 2 && Math.random() < 0.25) {
+                        const isAssassin = Math.random() < cfg.enemy.assassinChance;
+                        this.enemies.push({
+                            x: px + pW / 2 - 18, y: py - 40, w: 36, h: 36, vx: cfg.enemy.patrolSpeed * (Math.random() < 0.5 ? 1 : -1),
+                            vy: 0, grounded: false, jumpCooldown: 0, patrolLeft: px, patrolRight: px + pW - 36, alive: true, state: 'patrol',
+                            type: isAssassin ? 'assassin' : 'grunt', reload: isAssassin ? cfg.enemy.assassinReload : null, respawnTimer: 0, teleportCooldown: 0
+                        });
+                    }
+                    lastY = py; x = px + pW; platformCount++;
+                }
+                const goalX = W - 520; const goalY = groundY - cfg.tileSize * 3;
+                this.goal = { x: goalX, y: goalY, w: cfg.tileSize * 2, h: cfg.tileSize };
+                this.tiles.push({ ...this.goal, type: 'goal' });
+                this.placeLavaHoleUnderGoal(this.goal);
+                for (let i = 0; i < 80; i++) { const cx = rint(600, W - 600); const cy = rint(200, 700); if (Math.random() < 0.15) this.coins.push({ x: cx, y: cy, r: 10, taken: false }); }
+                this.enemies.push({ x: startX + 400, y: groundY - 40, w: 36, h: 36, vx: cfg.enemy.patrolSpeed, vy: 0, grounded: false, jumpCooldown: 0, patrolLeft: startX + 360, patrolRight: startX + 520, alive: true, state: 'patrol', type: Math.random() < cfg.enemy.assassinChance ? 'assassin' : 'grunt', reload: cfg.enemy.assassinReload, respawnTimer: 0, teleportCooldown: 0 });
+                this.enemies.push({ x: W - 900, y: groundY - 40, w: 36, h: 36, vx: -cfg.enemy.patrolSpeed, vy: 0, grounded: false, jumpCooldown: 0, patrolLeft: W - 980, patrolRight: W - 760, alive: true, state: 'patrol', type: Math.random() < cfg.enemy.assassinChance ? 'assassin' : 'grunt', reload: cfg.enemy.assassinReload, respawnTimer: 0, teleportCooldown: 0 });
+                const lavaCount = Math.max(1, Math.floor(W / 1600) + rint(0, 3));
+                for (let i = 0; i < lavaCount; i++) {
+                    const lx = rint(500, W - 500);
+                    if (lx > this.goal.x - 300 && lx < this.goal.x + 300) continue;
+                    if (lx > startX - 200 && lx < startX + 200) continue;
+                    this.placeLavaHoleAt(lx, groundY, rint(2, 4));
+                }
+            }
+            placeLavaHoleUnderGoal(goal) {
+                const tilesWide = 2 + Math.floor(Math.random() * 2);
+                const centerX = goal.x + Math.floor(goal.w / 2);
+                this.placeLavaHoleAt(centerX, goal.y + goal.h - cfg.tileSize / 2 + 64, tilesWide, true);
+            }
+            placeLavaHoleAt(centerX, groundY, widthTiles = 2, force = false) {
+                const tileW = cfg.tileSize; const lw = widthTiles * tileW;
+                const x = Math.floor((centerX - lw / 2) / tileW) * tileW; const y = groundY + 6;
+                for (const L of this.lavas) {
+                    if (!(x + lw <= L.x - tileW || x >= L.x + L.w + tileW)) {
+                        if (!force) return;
+                        const tryLeft = x - tileW; const tryRight = x + tileW;
+                        const canLeft = !this.lavas.some(ll => !(tryLeft + lw <= ll.x - tileW || tryLeft >= ll.x + ll.w + tileW));
+                        const canRight = !this.lavas.some(ll => !(tryRight + lw <= ll.x - tileW || tryRight >= ll.x + ll.w + tileW));
+                        if (canLeft) { this.placeLavaHoleAt(centerX - tileW, groundY, widthTiles, false); return; }
+                        if (canRight) { this.placeLavaHoleAt(centerX + tileW, groundY, widthTiles, false); return; }
+                        return;
+                    }
+                }
+                this.tiles = this.tiles.filter(t => !(t.type === 'ground' && t.x >= x && t.x < x + lw && t.y === groundY));
+                this.lavas.push({ x, y, w: lw, h: 64, t: Math.random() * 10, bubbleTimer: Math.random() * 1.2 });
+            }
+            hitTestRect(rect) { const out = []; for (const t of this.tiles) if (rect.x < t.x + t.w && rect.x + rect.w > t.x && rect.y < t.y + t.h && rect.y + rect.h > t.y) out.push(t); return out; }
+            draw(ctx, cam) {
+                const g = ctx.createLinearGradient(0, 0, 0, cam.h); g.addColorStop(0, '#071226'); g.addColorStop(1, '#071833'); ctx.fillStyle = g; ctx.fillRect(0, 0, cam.w, cam.h);
+                ctx.save(); for (let i = 0; i < 120; i++) { const sx = ((i * 137) % (cfg.world.width)) - cam.x * 0.2; const sy = (i * 199) % cam.h; ctx.globalAlpha = 0.14; ctx.fillStyle = '#cfeaff'; ctx.fillRect((sx % cam.w + cam.w) % cam.w, sy, 2, 2); } ctx.restore();
+
+                for (const t of this.tiles) {
+                    const sx = t.x - cam.x, sy = t.y - cam.y;
+                    if (sx + t.w < -80 || sx > cam.w + 80 || sy > cam.h + 80) continue;
+                    ctx.save();
+                    if (t.type === 'ground') { ctx.fillStyle = '#172433'; ctx.fillRect(sx, sy, t.w, t.h); ctx.fillStyle = '#223344'; ctx.fillRect(sx, sy, t.w, 8); }
+                    else if (t.type === 'platform') { ctx.fillStyle = '#143048'; roundRect(ctx, sx, sy, t.w, t.h, 8, true, false); }
+                    else if (t.type === 'goal') { ctx.fillStyle = '#ffd27f'; roundRect(ctx, sx, sy, t.w, t.h, 8, true, false); ctx.fillStyle = '#a45aff'; ctx.fillRect(sx + t.w - 10, sy - 56, 8, 56); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(sx + t.w - 6, sy - 46); ctx.lineTo(sx + t.w + 24, sy - 36); ctx.lineTo(sx + t.w - 6, sy - 26); ctx.closePath(); ctx.fill(); }
+                    ctx.restore();
+                }
+
+                for (const L of this.lavas) {
+                    const sx = L.x - cam.x, sy = L.y - cam.y;
+                    if (sx + L.w < -120 || sx > cam.w + 120 || sy > cam.h + 120) continue;
+                    ctx.save();
+                    ctx.fillStyle = '#060606'; ctx.fillRect(sx, sy + 12, L.w, L.h);
+                    const phase = (performance.now() / 600) + L.t; ctx.beginPath(); ctx.moveTo(sx, sy + 12);
+                    const segments = 12;
+                    for (let i = 0; i <= segments; i++) { const px = sx + (i / segments) * L.w; const py = sy + 6 + Math.sin(phase + i * 0.5) * 6; ctx.lineTo(px, py); }
+                    ctx.lineTo(sx + L.w, sy + L.h); ctx.lineTo(sx, sy + L.h); ctx.closePath();
+                    const lavaGrad = ctx.createLinearGradient(sx, sy, sx, sy + L.h); lavaGrad.addColorStop(0, '#ffd47a'); lavaGrad.addColorStop(0.4, '#ff6b3b'); lavaGrad.addColorStop(1, '#8b1200');
+                    ctx.fillStyle = lavaGrad; ctx.fill();
+                    ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = 'rgba(255,140,50,0.12)'; ctx.fillRect(sx - 8, sy - 8, L.w + 16, L.h + 16); ctx.globalCompositeOperation = 'source-over';
+                    ctx.restore();
+
+                    L.bubbleTimer -= 1 / 60;
+                    if (L.bubbleTimer <= 0) { L.bubbleTimer = 0.18 + Math.random() * 1.2; const bx = L.x + Math.random() * L.w; const by = L.y + Math.random() * 8; for (let i = 0; i < 3; i++) { const p = particles.pool.find(pp => !pp.alive()) || particles.pool[Math.floor(Math.random() * particles.pool.length)]; p.emit(bx, by + (Math.random() * 8), (Math.random() - 0.5) * 20, -80 - Math.random() * 80, 0.8 + Math.random() * 0.9, 3 + Math.random() * 2, '#ffb38a'); } }
+                }
+
+                for (const c of this.coins) { if (c.taken) continue; const sx = c.x - cam.x, sy = c.y - cam.y; if (sx < -40 || sx > cam.w + 40 || sy < -40 || sy > cam.h + 40) continue; ctx.save(); const t = (performance.now() / 300) % Math.PI * 2; ctx.translate(sx, sy); ctx.rotate(Math.sin(t) * 0.06); ctx.beginPath(); ctx.fillStyle = '#ffd27f'; ctx.arc(0, 0, c.r, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(-c.r / 2, -1, c.r, 2); ctx.restore(); }
+
+                for (const e of this.enemies) { if (!e.alive) continue; const sx = e.x - cam.x, sy = e.y - cam.y; if (sx < -120 || sx > cam.w + 120 || sy < -120 || sy > cam.h + 120) continue; ctx.save(); ctx.translate(sx, sy); if (e.type === 'assassin') { ctx.fillStyle = '#ff4d80'; roundRect(ctx, -0, 0, e.w, e.h, 6, true, false); ctx.fillStyle = '#2b000b'; ctx.fillRect(8, 10, 8, 5); ctx.fillRect(e.w - 20, 10, 8, 5); } else { ctx.fillStyle = '#ff6b6b'; roundRect(ctx, -0, 0, e.w, e.h, 6, true, false); ctx.fillStyle = '#610000'; ctx.fillRect(6, 8, 10, 6); ctx.fillRect(e.w - 16, 8, 8, 6); } if (e._telegraph && e._telegraph > 0) { ctx.globalAlpha = 0.9; ctx.fillStyle = 'rgba(255,200,60,0.12)'; roundRect(ctx, -6, -10, e.w + 12, e.h + 12, 10, true, false); } ctx.restore(); }
+
+                for (const p of this.projectiles) {
+                    if (!p.alive) continue;
+                    const sx = p.x - cam.x, sy = p.y - cam.y;
+                    const rad = p.r * (1 + Math.sin(performance.now() / 120 + p.x * 0.001) * 0.12);
+                    ctx.save();
+                    const aura = ctx.createRadialGradient(sx, sy, 0, sx, sy, rad * 3); aura.addColorStop(0, (p.color || '#fff1b0')); aura.addColorStop(0.55, 'rgba(255,200,120,0.6)'); aura.addColorStop(1, 'rgba(255,120,40,0)');
+                    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(sx, sy, rad * 3, 0, Math.PI * 2); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+                    const grad = ctx.createLinearGradient(sx - rad, sy - rad, sx + rad, sy + rad); grad.addColorStop(0, '#fff1b0'); grad.addColorStop(0.6, '#ffb36a'); grad.addColorStop(1, '#ff6b3b');
+                    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(sx, sy, rad * 0.4, 0, Math.PI * 2); ctx.fill();
+                    ctx.restore();
+                    if (Math.random() < 0.5) particles.spawn(p.x - p.vx * 0.01, p.y - p.vy * 0.01, 1, 12, 1 + Math.random() * 1.4, p.color || '#ffb38a');
+                }
+            }
+        }
+
+        /* Player */
+        class Player {
+            constructor(x, y) { this.x = x; this.y = y; this.w = 42; this.h = 56; this.vx = 0; this.vy = 0; this.facing = 1; this.grounded = false; this.coyote = 0; this.jumpBuffer = 0; this.dashCooldown = 0; this.coins = 0; this.lives = 3; this.score = 0; this.dead = false; this.canShoot = true; this.shootCooldown = 0; this.inLava = false; this.sinkTimer = 0; this.alpha = 1; } bounds() { return { x: this.x, y: this.y, w: this.w, h: this.h }; }
+            update(dt, level) {
+                if (this.inLava) { this.sinkTimer -= dt; this.y += 90 * dt; this.alpha = clamp(this.sinkTimer, 0, 1); if (this.sinkTimer <= 0) { this.inLava = false; this.alpha = 1; this._doDeathFromLava(); } return; }
+                const left = input.left, right = input.right;
+                const target = (right ? 1 : 0) - (left ? 1 : 0);
+                const accel = this.grounded ? cfg.accel : cfg.airAccel;
+                if (target !== 0) { this.vx += target * accel * dt; this.facing = target; } else {
+                    if (this.grounded) { if (this.vx > 0) this.vx = Math.max(0, this.vx - cfg.friction * dt); else this.vx = Math.min(0, this.vx + cfg.friction * dt); }
+                }
+                this.vx = clamp(this.vx, -cfg.runSpeed, cfg.runSpeed);
+                if (input.jump) this.jumpBuffer = cfg.jumpBuffer;
+                if (this.grounded) this.coyote = cfg.coyoteTime; else this.coyote -= dt;
+                if (this.jumpBuffer > 0 && this.coyote > 0) { this.vy = -cfg.jumpSpeed; this.grounded = false; this.coyote = 0; this.jumpBuffer = 0; particles.spawn(this.x + this.w / 2, this.y + this.h, 12, 120, 3, '#cfe2ff'); }
+                this.vy += cfg.gravity * dt;
+                if (input.dash && this.dashCooldown <= 0) { this.vx = this.facing * cfg.dashSpeed; this.dashCooldown = 0.5; particles.spawn(this.x + this.w / 2, this.y + this.h / 2, 14, 220, 3, '#7afcff'); }
+                this.shootCooldown = Math.max(0, this.shootCooldown - dt);
+
+                let next = { x: this.x + this.vx * dt, y: this.y + this.vy * dt, w: this.w, h: this.h };
+                const hitsX = level.hitTestRect({ x: next.x, y: this.y, w: this.w, h: this.h });
+                if (hitsX.length) { if (this.vx > 0) { const min = Math.min(...hitsX.map(t => t.x - this.w)); next.x = min; } else if (this.vx < 0) { const max = Math.max(...hitsX.map(t => t.x + t.w)); next.x = max; } this.vx = 0; }
+                const hitsY = level.hitTestRect({ x: next.x, y: next.y, w: this.w, h: this.h });
+                if (hitsY.length) { if (this.vy > 0) { const min = Math.min(...hitsY.map(t => t.y - this.h)); next.y = min; this.grounded = true; this.vy = 0; } else if (this.vy < 0) { const max = Math.max(...hitsY.map(t => t.y + t.h)); next.y = max; this.vy = 0; } } else { this.grounded = false; }
+                this.x = next.x; this.y = next.y;
+                this.x = clamp(this.x, 0, cfg.world.width - this.w);
+                this.y = clamp(this.y, 0, cfg.world.height - this.h);
+                this.dashCooldown = Math.max(0, this.dashCooldown - dt);
+                this.coyote = Math.max(this.coyote, -1);
+                this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
+                if (this.y > cfg.world.height + 300) this.die();
+
+                const g = level.goal;
+                if (g && this.grounded) {
+                    const feetY = this.y + this.h;
+                    const onTop = Math.abs(feetY - g.y) <= 6;
+                    const overlapX = (this.x + this.w > g.x) && (this.x < g.x + g.w);
+                    if (onTop && overlapX && !game._levelTransitioning) {
+                        game._levelTransitioning = true;
+                        setTimeout(() => { game.onLevelComplete(); game._levelTransitioning = false; }, 120);
+                        return;
+                    }
+                }
+
+                for (const c of level.coins) { if (c.taken) continue; if (this.x < c.x + c.r && this.x + this.w > c.x - c.r && this.y < c.y + c.r && this.y + this.h > c.y - c.r) { c.taken = true; this.coins++; this.score += 10; particles.spawn(c.x, c.y, 12, 120, 2, '#ffd27f'); sfxCoin(); } }
+
+                for (const e of level.enemies) { if (!e.alive) continue; if (this.x < e.x + e.w && this.x + this.w > e.x && this.y < e.y + e.h && this.y + this.h > e.y) { const vyDown = this.vy > 80; const playerBottom = this.y + this.h; if (vyDown && playerBottom - e.y < 32) { e.alive = false; e.respawnTimer = 2 + Math.random() * 3; this.vy = -cfg.jumpSpeed * 0.6; this.score += 50; particles.spawn(e.x + e.w / 2, e.y + e.h / 2, 16, 220, 3, '#ff9b9b'); sfxProjectile(); } else { this.die(); } } }
+
+                for (const p of level.projectiles) { if (!p.alive) continue; if (p.owner === 'player') continue; if (this.x < p.x + p.r && this.x + this.w > p.x - p.r && this.y < p.y + p.r && this.y + this.h > p.y - p.r) { p.alive = false; this.die(); } }
+
+                for (const L of level.lavas) { if (this.x < L.x + L.w && this.x + this.w > L.x && this.y < L.y + L.h && this.y + this.h > L.y) { if (!this.inLava) { this.inLava = true; this.sinkTimer = 0.9 + Math.random() * 0.6; this.alpha = 1; } } }
+            }
+            _doDeathFromLava() { this.lives--; particles.spawn(this.x + this.w / 2, this.y + this.h / 2, 26, 220, 3, '#ff9b9b'); sfxDie(); if (this.lives <= 0) { game.onPlayerDeath(); } else { this.respawn(); } }
+            die() { this.lives--; particles.spawn(this.x + this.w / 2, this.y + this.h / 2, 26, 220, 3, '#ff9b9b'); sfxDie(); if (this.lives <= 0) game.onPlayerDeath(); else this.respawn(); }
+            respawn() { this.x = level.spawn.x; this.y = level.spawn.y - 40; this.vx = 0; this.vy = 0; this.inLava = false; this.alpha = 1; }
+            draw(ctx, cam) { ctx.save(); ctx.globalAlpha = this.alpha; const sx = this.x - cam.x, sy = this.y - cam.y; ctx.fillStyle = '#91caff'; roundRect(ctx, sx, sy, this.w, this.h, 10, true, false); ctx.fillStyle = '#061024'; ctx.fillRect(sx + 10, sy + 18, 8, 6); ctx.fillRect(sx + 24, sy + 18, 8, 6); ctx.restore(); if (this.grounded && Math.abs(this.vx) > 240) particles.spawn(this.x + this.w / 2, this.y + this.h, 4, 80, 2, '#cfcfcf'); }
+        }
+
+        /* helpers */
+        function roundRect(ctx, x, y, w, h, r, fill, stroke) { if (typeof r === 'undefined') r = 6; ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); if (fill) ctx.fill(); if (stroke) ctx.stroke(); }
+
+        /* Projectiles & firing changes:
+           - Player shots now fire 45° DOWN (right = +PI/4, left = 3*PI/4)
+           - Player shot bounce vertical impulse is reduced by 4x (much smaller jump)
+        */
+        function spawnProjectile(level, x, y, vx, vy, owner = 'enemy') {
+            level.projectiles.push({ x, y, vx, vy, r: 8, alive: true, life: 5.0, bounces: cfg.enemy.projectileBounces, owner, color: owner === 'player' ? '#b0f0ff' : '#fff1b0' });
+        }
+
+        function fireAssassinVolley(level, e, targetX, targetY) {
+            for (let i = 0; i < 3; i++) {
+                const ang = Math.atan2(targetY - e.y, targetX - e.x) + (i - 1) * 0.12 + (Math.random() - 0.5) * 0.06;
+                const vx = Math.cos(ang) * cfg.enemy.projectileSpeed;
+                const vy = Math.sin(ang) * cfg.enemy.projectileSpeed * 0.6 - 80;
+                spawnProjectile(level, e.x + e.w / 2, e.y + 8, vx, vy, 'enemy');
+            }
+            e.reload = cfg.enemy.assassinReload; sfxProjectile();
+        }
+
+        /* PLAYER: shoot 45° down according to player's last movement direction (player.facing) */
+        function firePlayerShot(level, player, aimDir) {
+            // aimDir: 1 => right-down 45deg (PI/4), -1 => left-down 135deg (3*PI/4)
+            const baseAngle = (aimDir === 1) ? (Math.PI / 4) : (3 * Math.PI / 4);
+            const speed = cfg.enemy.projectileSpeed * 0.9;
+            for (let i = 0; i < 3; i++) {
+                const a = baseAngle + (i - 1) * 0.04 * (Math.random() * 0.4);
+                const vx = Math.cos(a) * speed;
+                const vy = Math.sin(a) * speed;
+                // spawn from lower body so it visually shoots downward
+                spawnProjectile(level, player.x + player.w / 2 + aimDir * 6, player.y + player.h - 12, vx, vy, 'player');
+            }
+            sfxProjectile();
+        }
+
+        /* Enemy AI (kept — assassins may teleport etc.) */
+        function updateEnemy(e, dt, level, player) {
+            if (!e.alive) {
+                e.respawnTimer = (e.respawnTimer || 0) - dt;
+                if (e.respawnTimer <= 0) {
+                    e.alive = true;
+                    e.vx = (Math.random() < 0.5 ? 1 : -1) * cfg.enemy.patrolSpeed;
+                    const center = ((e.patrolLeft || 0) + (e.patrolRight || (cfg.world.width - e.w))) / 2;
+                    const platform = level.tiles.find(t => (t.type === 'platform' || t.type === 'ground' || t.type === 'goal') && center >= t.x && center <= t.x + t.w);
+                    if (platform) { e.x = clamp(platform.x + Math.max(0, platform.w / 2 - e.w / 2), 0, cfg.world.width - e.w); e.y = platform.y - e.h - 2; }
+                    else { e.x = clamp(center, 0, cfg.world.width - e.w); e.y = level.spawn.y - 40; }
+                    e.vy = 0; e.grounded = true; e.jumpCooldown = 0; e.teleportCooldown = 0;
+                }
+                return;
+            }
+
+            e.vy += cfg.gravity * dt;
+            let next = { x: e.x + e.vx * dt, y: e.y + e.vy * dt, w: e.w, h: e.h };
+            const hitsX = level.hitTestRect({ x: next.x, y: e.y, w: e.w, h: e.h });
+            if (hitsX.length) { if (e.vx > 0) { next.x = Math.min(...hitsX.map(t => t.x - e.w)); e.vx = 0; } else if (e.vx < 0) { next.x = Math.max(...hitsX.map(t => t.x + t.w)); e.vx = 0; } }
+            const hitsY = level.hitTestRect({ x: next.x, y: next.y, w: e.w, h: e.h });
+            if (hitsY.length) { if (e.vy > 0) { next.y = Math.min(...hitsY.map(t => t.y - e.h)); e.vy = 0; e.grounded = true; } else if (e.vy < 0) { next.y = Math.max(...hitsY.map(t => t.y + t.h)); e.vy = 0; } } else e.grounded = false;
+            e.x = next.x; e.y = next.y;
+            e.x = clamp(e.x, 0, cfg.world.width - e.w); e.y = clamp(e.y, 0, cfg.world.height - e.h);
+
+            e.jumpCooldown = Math.max(0, (e.jumpCooldown || 0) - dt);
+            e.reload = Math.max(0, (e.reload || 0) - dt);
+            e.attackCooldown = Math.max(0, (e.attackCooldown || 0) - dt);
+            e._telegraph = Math.max(0, (e._telegraph || 0) - dt);
+            e.teleportCooldown = Math.max(0, (e.teleportCooldown || 0) - dt);
+
+            for (const L of level.lavas) {
+                if (e.x < L.x + L.w && e.x + e.w > L.x && e.y < L.y + L.h && e.y + e.h > L.y) {
+                    e.alive = false; e.respawnTimer = 2 + Math.random() * 3; particles.spawn(e.x + e.w / 2, e.y + e.h / 2, 18, 260, 3, '#ff7b7b'); sfxDie(); return;
+                }
+            }
+
+            const dx = player.x - e.x; const dy = player.y - e.y; const dist = Math.hypot(dx, dy);
+
+            if (e.type === 'assassin') {
+                if (dist > 700 && e.teleportCooldown <= 0) {
+                    const candidateX = clamp(player.x + (Math.random() < 0.5 ? -1 : 1) * rint(120, 240), 0, cfg.world.width - e.w);
+                    let platform = level.tiles.find(t => (t.type === 'platform' || t.type === 'ground' || t.type === 'goal') && candidateX >= t.x && candidateX < t.x + t.w);
+                    if (!platform) {
+                        for (let dxTile = -3; dxTile <= 3 && !platform; dxTile++) {
+                            const tx = candidateX + dxTile * cfg.tileSize;
+                            platform = level.tiles.find(t => (t.type === 'platform' || t.type === 'ground' || t.type === 'goal') && tx >= t.x && tx < t.x + t.w);
+                        }
+                    }
+                    if (platform) {
+                        e.x = clamp(platform.x + Math.max(0, platform.w / 2 - e.w / 2), 0, cfg.world.width - e.w);
+                        e.y = platform.y - e.h - 2;
+                        e.vx = (player.x > e.x) ? cfg.enemy.patrolSpeed * 1.2 : -cfg.enemy.patrolSpeed * 1.2;
+                        e.teleportCooldown = cfg.enemy.assassinTeleportCooldown;
+                        particles.spawn(e.x + e.w / 2, e.y + e.h / 2, 18, 200, 3, '#ffd3dd');
+                        sfxProjectile();
+                    }
+                }
+
+                if (dist < cfg.enemy.visionDistance) {
+                    const lead = 0.24 + Math.random() * 0.3;
+                    const predictedX = player.x + player.vx * lead;
+                    const dir = (predictedX > e.x) ? 1 : -1;
+                    e.vx += dir * cfg.enemy.chaseSpeed * dt * (0.9 + Math.random() * 0.5);
+                    e.vx = clamp(e.vx, -cfg.enemy.chaseSpeed * 1.6, cfg.enemy.chaseSpeed * 1.6);
+
+                    const horiz = Math.abs(player.x - e.x);
+                    const playerAbove = player.y + player.h < e.y - 16;
+                    if (e.grounded && e.jumpCooldown <= 0 && (playerAbove || horiz < 160 || Math.random() < 0.08)) {
+                        e._telegraph = 0.22 + Math.random() * 0.18; e.jumpCooldown = cfg.enemy.jumpCooldown; sfxProjectile();
+                    }
+                    if (e._telegraph === 0 && e.grounded && e.jumpCooldown <= cfg.enemy.jumpCooldown - 0.001) {
+                        e.vy = -cfg.enemy.jumpSpeed * (0.6 + Math.random() * 0.5);
+                        const dashSpeed = dir * (cfg.enemy.assassinDashForce * (0.9 + Math.random() * 0.25));
+                        e.vx = dashSpeed; e.grounded = false; particles.spawn(e.x + e.w / 2, e.y + e.h / 2, 10, 160, 2, '#ff9b9b'); sfxProjectile();
+                    }
+
+                    if (dist < 420 && e.reload <= 0) {
+                        e._telegraph = 0.18; sfxProjectile(); fireAssassinVolley(level, e, player.x + player.w / 2, player.y + player.h / 2);
+                    }
+                } else {
+                    if (Math.random() < 0.006) e.vx *= -1;
+                    e.vx = clamp(e.vx, -cfg.enemy.patrolSpeed * 1.1, cfg.enemy.patrolSpeed * 1.1);
+                }
+            } else {
+                if (e.state === 'patrol') {
+                    const sensorX = e.x + (e.vx > 0 ? e.w : -10);
+                    const sensorRect = { x: sensorX, y: e.y + e.h + 1, w: 10, h: 10 };
+                    const groundAhead = level.hitTestRect(sensorRect).length > 0;
+                    if (!groundAhead && e.grounded) e.vx *= -1;
+                    if (dist < cfg.enemy.visionDistance) e.state = 'chase';
+                } else if (e.state === 'chase') {
+                    const dir = (player.x > e.x) ? 1 : -1;
+                    e.vx = clamp(e.vx + dir * cfg.enemy.chaseSpeed * dt, -cfg.enemy.chaseSpeed, cfg.enemy.chaseSpeed);
+                    const playerAbove = (player.y < e.y - 40);
+                    const horizDist = Math.abs(player.x - e.x);
+                    if (e.grounded && playerAbove && horizDist < 200 && e.jumpCooldown <= 0) {
+                        e.vy = -cfg.enemy.jumpSpeed; e.grounded = false; e.jumpCooldown = cfg.enemy.jumpCooldown; particles.spawn(e.x + e.w / 2, e.y + e.h / 2, 8, 120, 2, '#ff9b9b'); sfxProjectile();
+                    }
+                    if (e.grounded && e.jumpCooldown <= 0) {
+                        const sensorX = e.x + (e.vx > 0 ? e.w + 10 : -20);
+                        const sensorRect = { x: sensorX, y: e.y + e.h, w: 10, h: 10 };
+                        const gapAhead = !level.hitTestRect(sensorRect).length;
+                        if (gapAhead) {
+                            e.vy = -cfg.enemy.jumpSpeed * 0.7; e.grounded = false; e.jumpCooldown = cfg.enemy.jumpCooldown; particles.spawn(e.x + e.w / 2, e.y + e.h / 2, 6, 100, 2, '#ff9b9b'); sfxProjectile();
+                        }
+                    }
+                    if (dist > cfg.enemy.chaseDistance) { e.state = 'patrol'; e.vx = cfg.enemy.patrolSpeed * (e.vx > 0 ? 1 : -1); }
+                }
+            }
+
+            if (e.grounded && Math.random() < 0.002) {
+                const aheadX = e.x + (e.vx > 0 ? e.w + 8 : -20);
+                const sensor = { x: aheadX, y: e.y + e.h, w: 10, h: 10 };
+                if (!level.hitTestRect(sensor).length) e.vx *= -1;
+            }
+        }
+
+        /* Game manager */
+        let level, player, camera;
+        const levelWidget = document.getElementById('levelWidget');
+        const game = {
+            running: true, mode: 'menu', lastTime: now(), _levelTransitioning: false, currentLevelIndex: 1,
+            init() { level = new Level(this.currentLevelIndex); player = new Player(level.spawn.x, level.spawn.y - 40); camera = new Camera(cfg.canvasWidth, cfg.canvasHeight); this.attachUI(); document.getElementById('highScore').textContent = localStorage.getItem('nd_highscore') || '0'; showScreen('menu'); requestAnimationFrame(this.loop.bind(this)); },
+            attachUI() { document.getElementById('startBtn').addEventListener('click', () => { showScreen('menu'); }); document.getElementById('btnRestart').addEventListener('click', () => this.startRun(true)); document.getElementById('tutorialBtn').addEventListener('click', () => showScreen('tutorial')); const btnJump = document.getElementById('btnJump'), btnDash = document.getElementById('btnDash'); btnJump.addEventListener('touchstart', e => { input.jump = true; e.preventDefault(); }, { passive: false }); btnJump.addEventListener('touchend', e => { input.jump = false; e.preventDefault(); }, { passive: false }); btnDash.addEventListener('touchstart', e => { input.dash = true; e.preventDefault(); }, { passive: false }); btnDash.addEventListener('touchend', e => { input.dash = false; e.preventDefault(); }, { passive: false }); const joystick = document.getElementById('joystick'); let dragging = false, startX = 0; joystick.addEventListener('touchstart', e => { dragging = true; startX = e.touches[0].clientX; }, { passive: false }); window.addEventListener('touchmove', e => { if (!dragging || !e.touches[0]) return; const dx = e.touches[0].clientX - startX; input.left = dx < -18; input.right = dx > 18; }, { passive: false }); window.addEventListener('touchend', e => { dragging = false; input.left = false; input.right = false; }, { passive: false }); },
+            startRun(restart = false) { if (restart) { this.currentLevelIndex = 1; level = new Level(this.currentLevelIndex); } else { level = new Level(this.currentLevelIndex); } player = new Player(level.spawn.x, level.spawn.y - 40); camera.x = 0; camera.y = 0; levelWidget.textContent = `Level: ${this.currentLevelIndex}`; overlay.style.display = 'none'; this.mode = 'play'; },
+            onLevelComplete() { const bonus = rint(18, 48); player.coins += bonus; player.score += bonus * 30; sfxProjectile(); particles.spawn(player.x + player.w / 2, player.y + player.h / 2, 48, 300, 5, '#ffd27f'); this.currentLevelIndex++; levelWidget.textContent = `Level: ${this.currentLevelIndex}`; setTimeout(() => { level = new Level(this.currentLevelIndex); player.x = level.spawn.x; player.y = level.spawn.y - 40; player.vx = 0; player.vy = 0; camera.x = Math.max(0, player.x - cfg.canvasWidth / 2); camera.y = Math.max(0, player.y - cfg.canvasHeight / 2); document.getElementById('coins').textContent = player.coins; document.getElementById('score').textContent = Math.floor(player.score); }, 160); },
+            onPlayerDeath() { this.saveHighScore(); showScreen('death', { score: player.score }); this.mode = 'menu'; },
+            saveHighScore() { const hs = parseInt(localStorage.getItem('nd_highscore') || '0'); if (player.score > hs) localStorage.setItem('nd_highscore', player.score); document.getElementById('highScore').textContent = localStorage.getItem('nd_highscore') || '0'; },
+            loop() { const t = now(); const dt = Math.min(0.033, t - this.lastTime); this.lastTime = t; this.update(dt); this.render(); if (this.running) requestAnimationFrame(this.loop.bind(this)); },
+            update(dt) {
+                if (this.mode === 'play') {
+                    for (const e of level.enemies) updateEnemy(e, dt, level, player);
+
+                    // projectiles update & collisions
+                    for (const p of level.projectiles) {
+                        if (!p.alive) continue;
+                        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += cfg.gravity * dt * 0.18; p.life -= dt;
+
+                        if (p.owner === 'player') {
+                            for (const e of level.enemies) {
+                                if (!e.alive) continue;
+                                if (p.x > e.x && p.x < e.x + e.w && p.y > e.y && p.y < e.y + e.h) {
+                                    e.alive = false; e.respawnTimer = 2 + Math.random() * 3; p.alive = false;
+                                    player.score += (e.type === 'assassin') ? 150 : 50;
+                                    particles.spawn(e.x + e.w / 2, e.y + e.h / 2, 20, 220, 3, '#ffb3b3');
+                                    break;
+                                }
+                            }
+                        }
+
+                        let fellInLava = false;
+                        for (const L of level.lavas) if (p.x > L.x && p.x < L.x + L.w && p.y > L.y && p.y < L.y + L.h) { fellInLava = true; break; }
+                        if (fellInLava) { p.alive = false; continue; }
+
+                        const collided = level.hitTestRect({ x: p.x - p.r, y: p.y - p.r, w: p.r * 2, h: p.r * 2 });
+                        if (collided.length && p.bounces > 0) {
+                            if (p.owner === 'player') {
+                                // Mario-like bounce BUT much smaller vertical bounce (4x smaller)
+                                const downwards = p.vy > 0;
+                                if (downwards) {
+                                    const bounceSpeed = Math.hypot(p.vx, p.vy) * 0.7;
+                                    const signX = Math.sign(p.vx) || (Math.random() < 0.5 ? 1 : -1);
+                                    p.vx = signX * Math.abs(p.vx) * 0.98;
+                                    // reduce vertical bounce to 25% (4x smaller)
+                                    p.vy = -Math.max(30, Math.abs(bounceSpeed) * 0.9 * 0.25);
+                                } else {
+                                    p.vx = -p.vx * 0.65;
+                                    p.vy = p.vy * 0.9;
+                                }
+                                p.bounces--;
+                                sfxProjectileBounce();
+                            } else {
+                                const tile = collided[0];
+                                const tileCenterX = tile.x + tile.w / 2, tileCenterY = tile.y + tile.h / 2;
+                                const diffX = p.x - tileCenterX;
+                                const diffY = p.y - tileCenterY;
+                                if (Math.abs(diffY) > Math.abs(diffX)) p.vy = -Math.abs(p.vy) * 0.6;
+                                else p.vx = -p.vx * 0.6;
+                                p.bounces--;
+                                sfxProjectileBounce();
+                            }
+                        } else if (collided.length && p.bounces <= 0) {
+                            p.alive = false;
+                        }
+                        if (p.life <= 0) p.alive = false;
+                    }
+
+                    player.update(dt, level);
+                    particles.update(dt);
+                    camera.follow(player, dt);
+
+                    // bubbling sound near lava
+                    let nearestLavaDist = Infinity;
+                    for (const L of level.lavas) {
+                        const px = player.x + player.w / 2; const py = player.y + player.h / 2;
+                        const dx = Math.max(L.x - px, 0, px - (L.x + L.w));
+                        const dy = Math.max(L.y - py, 0, py - (L.y + L.h));
+                        const d = Math.hypot(dx, dy);
+                        nearestLavaDist = Math.min(nearestLavaDist, d);
+                    }
+                    if (nearestLavaDist < cfg.lava.bubbleSoundThreshold) {
+                        const vol = clamp(0.03 + (cfg.lava.bubbleSoundThreshold - nearestLavaDist) / cfg.lava.bubbleSoundThreshold * 0.06, 0.02, 0.12);
+                        if (Math.random() < 0.08) sfxBeep(180 + Math.random() * 80, 0.08, 'sine', vol);
+                    }
+
+                    document.getElementById('coins').textContent = player.coins;
+                    document.getElementById('score').textContent = Math.floor(player.score);
+                    document.getElementById('lives').textContent = player.lives;
+                    this.saveHighScore();
+                } else {
+                    particles.update(0.016);
+                }
+
+                // Shooting: unlimited but small cadence. Use player's last movement direction (player.facing)
+                if (typeof lastShootState === 'undefined') lastShootState = false;
+                if (input.shoot && !lastShootState) { input.shootPressed = true; } else input.shootPressed = false;
+                lastShootState = input.shoot;
+
+                if ((input.shootPressed || input.shoot) && player.canShoot && player.shootCooldown <= 0 && this.mode === 'play') {
+                    // Use player's last movement direction (player.facing). If 0, fallback to 1.
+                    let aimDir = player.facing || 1;
+                    firePlayerShot(level, player, aimDir);
+                    player.shootCooldown = cfg.enemy.playerReload;
+                }
+            },
+            render() { ctx.clearRect(0, 0, canvas.width, canvas.height); level.draw(ctx, camera); player.draw(ctx, camera); particles.draw(ctx, camera); this.drawOverlayEffects(); },
+            drawOverlayEffects() { ctx.save(); const g = ctx.createLinearGradient(0, 0, 0, camera.h); g.addColorStop(0, 'rgba(0,0,0,0.06)'); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.12)'); ctx.fillStyle = g; ctx.fillRect(0, 0, camera.w, camera.h); ctx.restore(); }
+        };
+
+        class Camera { constructor(w, h) { this.x = 0; this.y = 0; this.w = w; this.h = h; this.smooth = 0.12; } follow(target, dt) { const tx = clamp(target.x - this.w / 2, 0, cfg.world.width - this.w); const ty = clamp(target.y - this.h / 2, 0, cfg.world.height - this.h); this.x += (tx - this.x) * (1 - Math.pow(1 - this.smooth, dt * 60)); this.y += (ty - this.y) * (1 - Math.pow(1 - this.smooth, dt * 60)); } }
+
+        /* UI bindings */
+        function initUIBindings() { document.getElementById('btnRestart').addEventListener('click', () => game.startRun(true)); document.getElementById('startBtn').addEventListener('click', () => showScreen('menu')); document.getElementById('tutorialBtn').addEventListener('click', () => showScreen('tutorial')); }
+        initUIBindings();
+
+        /* sparkles */
+        const sparkContainer = document.getElementById('sparkContainer');
+        function spawnUISpark(x, y) { const s = document.createElement('div'); s.className = 'spark'; s.style.left = `${x}px`; s.style.top = `${y}px`; sparkContainer.appendChild(s); setTimeout(() => s.remove(), 1200); }
+        spawnUISpark(60, 40); spawnUISpark(120, 72);
+
+        /* init */
+        game.init();
+        levelWidget.textContent = `Level: ${game.currentLevelIndex}`;
+        document.getElementById('highScore').textContent = localStorage.getItem('nd_highscore') || '0';
+    </script>
+</body>
+</html>
