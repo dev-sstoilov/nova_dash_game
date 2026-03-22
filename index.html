@@ -13,6 +13,7 @@
             --glass: rgba(255,255,255,0.04);
             --ui-text: #eaf4ff;
             --muted: rgba(234,244,255,0.6);
+            --warning: #f59e0b;
             font-family: Inter, system-ui, Roboto, "Helvetica Neue", Arial;
         }
 
@@ -85,6 +86,19 @@
             display: flex;
             gap: 10px;
             align-items: center
+        }
+
+        .status-pill {
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            color: #fde68a;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            box-shadow: 0 0 24px rgba(245, 158, 11, 0.16);
         }
 
         .btn {
@@ -174,6 +188,11 @@
                 margin: 8px 0 18px 0
             }
 
+            .menu .highlight {
+                color: #fde68a;
+                font-weight: 700;
+            }
+
             .menu .menu-actions {
                 display: flex;
                 gap: 12px;
@@ -204,6 +223,26 @@
             font-size: 12px;
             color: var(--muted);
             margin-top: 8px
+        }
+
+        .launch-note {
+            position: absolute;
+            left: 50%;
+            top: 72px;
+            transform: translateX(-50%);
+            z-index: 45;
+            padding: 10px 16px;
+            border-radius: 14px;
+            background: rgba(6, 17, 26, 0.82);
+            border: 1px solid rgba(110, 231, 183, 0.18);
+            color: var(--ui-text);
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 18px 48px rgba(0,0,0,0.28);
+        }
+
+        .launch-note strong {
+            color: var(--accent);
         }
 
         .touch-controls {
@@ -311,9 +350,12 @@
                 <div><h1>Nova Dash</h1><div class="subtitle">Reach the flag, collect coins, defeat enemies</div></div>
             </div>
             <div class="controls">
+                <div class="status-pill">HTML update live</div>
                 <button class="btn" id="btnRestart">Restart</button>
             </div>
         </div>
+
+        <div class="launch-note"><strong>New:</strong> start in the menu, then jump in with dash, shots, and mobile controls.</div>
 
         <canvas id="gameCanvas" width="1600" height="900"></canvas>
 
@@ -335,7 +377,7 @@
         <div class="overlay" id="overlay">
             <div class="menu" id="menu">
                 <h2>Nova Dash</h2>
-                <p>Reach the flag to progress. Controls: ← → (move), Z / Up / Space (jump), X (dash), B (shoot). Mobile: use on-screen controls.</p>
+                <p>Reach the flag to progress. Controls: ← → (move), Z / Up / Space (jump), X (dash), B (shoot). Mobile: use on-screen controls. <span class="highlight">This round starts from the updated HTML shell.</span></p>
                 <div class="menu-actions">
                     <button class="big-btn" id="startBtn">Start</button>
                     <button class="ghost" id="tutorialBtn">Tutorial</button>
@@ -392,7 +434,7 @@
         const overlay = document.getElementById('overlay');
         function showScreen(type, data) {
             overlay.innerHTML = ''; const modal = document.createElement('div'); modal.className = 'menu'; modal.style.pointerEvents = 'auto';
-            if (type === 'menu') { modal.innerHTML = `<h2>Nova Dash</h2><p class="modal-body">Reach the flag to progress. Controls: ← → (move), Z / Up / Space (jump), X (dash), B (shoot). Mobile: use on-screen controls.</p><div class="modal-actions"><button class="big-btn" id="startNow">Start</button><button class="ghost" id="showTutorial">Tutorial</button></div>`; overlay.appendChild(modal); overlay.style.display = 'flex'; document.getElementById('startNow').addEventListener('click', () => { overlay.style.display = 'none'; game.startRun(true); }); document.getElementById('showTutorial').addEventListener('click', () => { showScreen('tutorial'); }); return; }
+            if (type === 'menu') { modal.innerHTML = `<h2>Nova Dash</h2><p class="modal-body">Reach the flag to progress. Controls: ← → (move), Z / Up / Space (jump), X (dash), B (shoot). Mobile: use on-screen controls. <span class="highlight">This round starts from the updated HTML shell.</span></p><div class="modal-actions"><button class="big-btn" id="startNow">Start</button><button class="ghost" id="showTutorial">Tutorial</button></div>`; overlay.appendChild(modal); overlay.style.display = 'flex'; document.getElementById('startNow').addEventListener('click', () => { overlay.style.display = 'none'; game.startRun(true); }); document.getElementById('showTutorial').addEventListener('click', () => { showScreen('tutorial'); }); return; }
             if (type === 'tutorial') { modal.innerHTML = `<div class="modal-title">Tutorial</div><div class="modal-body">Move with ← →. Jump with Z / Up / Space. Dash with X. Shoot with B. Shots fire downward at 45° based on your last movement direction (Mario-style downward volley).</div><div class="modal-actions"><button class="big-btn" id="tClose">Close</button></div>`; overlay.appendChild(modal); overlay.style.display = 'flex'; document.getElementById('tClose').addEventListener('click', () => { overlay.style.display = 'none'; }); return; }
             if (type === 'death') { modal.innerHTML = `<div class="modal-title">You Died</div><div class="modal-body">Score: ${data && data.score ? data.score : 0}</div><div class="modal-actions"><button class="big-btn" id="respawnBtn">Restart</button><button class="ghost" id="menuBtn">Main Menu</button></div>`; overlay.appendChild(modal); overlay.style.display = 'flex'; document.getElementById('respawnBtn').addEventListener('click', () => { overlay.style.display = 'none'; game.startRun(true); }); document.getElementById('menuBtn').addEventListener('click', () => { overlay.style.display = 'none'; showScreen('menu'); }); return; }
         }
